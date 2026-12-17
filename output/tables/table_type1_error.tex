@@ -1,0 +1,20 @@
+% requires \usepackage{booktabs}
+\begin{table}[ht]
+\centering
+\caption{Type I error rates under $H_0: \theta = 0$. $N_{\mathrm{sim}} = 1000$ datasets per setting, $\alpha = 0.05$; Monte Carlo standard errors in parentheses.}
+\label{tab:type1}
+\begin{tabular}{llcc}
+\toprule
+Distribution & Method & $n_1 = n_2 = 10$ & $n_1 = n_2 = 100$ \\
+\midrule
+Normal & Welch $t$-test & 0.053 (0.007) & 0.052 (0.007) \\
+ & Permutation test & 0.054 (0.007) & 0.052 (0.007) \\
+\addlinespace
+Uniform & Welch $t$-test & 0.053 (0.007) & 0.038 (0.006) \\
+ & Permutation test & 0.051 (0.007) & 0.038 (0.006) \\
+\addlinespace
+Exponential & Welch $t$-test & 0.039 (0.006) & 0.050 (0.007) \\
+ & Permutation test & 0.052 (0.007) & 0.052 (0.007) \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,7 @@
+"Distribution","Method","n = 10","n = 100"
+"Normal","Welch t-test","0.053 (0.007)","0.052 (0.007)"
+"Normal","Permutation test","0.054 (0.007)","0.052 (0.007)"
+"Uniform","Welch t-test","0.053 (0.007)","0.038 (0.006)"
+"Uniform","Permutation test","0.051 (0.007)","0.038 (0.006)"
+"Exponential","Welch t-test","0.039 (0.006)","0.050 (0.007)"
+"Exponential","Permutation test","0.052 (0.007)","0.052 (0.007)"

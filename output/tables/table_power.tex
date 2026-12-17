@@ -1,0 +1,20 @@
+% requires \usepackage{booktabs}
+\begin{table}[ht]
+\centering
+\caption{Statistical power under $H_1: \theta = 0.5$. $N_{\mathrm{sim}} = 1000$ datasets per setting, $\alpha = 0.05$; Monte Carlo standard errors in parentheses.}
+\label{tab:power}
+\begin{tabular}{llcc}
+\toprule
+Distribution & Method & $n_1 = n_2 = 10$ & $n_1 = n_2 = 100$ \\
+\midrule
+Normal & Welch $t$-test & 0.196 (0.013) & 0.941 (0.007) \\
+ & Permutation test & 0.199 (0.013) & 0.944 (0.007) \\
+\addlinespace
+Uniform & Welch $t$-test & 0.190 (0.012) & 0.951 (0.007) \\
+ & Permutation test & 0.187 (0.012) & 0.951 (0.007) \\
+\addlinespace
+Exponential & Welch $t$-test & 0.219 (0.013) & 0.946 (0.007) \\
+ & Permutation test & 0.237 (0.013) & 0.946 (0.007) \\
+\bottomrule
+\end{tabular}
+\end{table}

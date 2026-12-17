@@ -1,0 +1,262 @@
+% Theory section: confidence intervals for theta = mu_2 - mu_1
+% (Welch t interval, bootstrap percentile interval, BCa interval).
+% Requires the amsmath and natbib packages. Meant to be \input{} into the main report.
+
+\section{Confidence interval methods}\label{sec:ci-theory}
+
+Let $X_{11},\dots,X_{1n_1}$ be a random sample from a population with
+distribution $F_1$, mean $\mu_1$ and variance $\sigma_1^2$, and let
+$X_{21},\dots,X_{2n_2}$ be an independent random sample from $F_2$ with mean
+$\mu_2$ and variance $\sigma_2^2$. The parameter of interest is
+$\theta=\mu_2-\mu_1$, estimated by
+\[
+  \hat\theta=\bar X_2-\bar X_1,
+  \qquad
+  \operatorname{Var}(\hat\theta)=\frac{\sigma_1^2}{n_1}+\frac{\sigma_2^2}{n_2}.
+\]
+A $100(1-\alpha)\%$ confidence interval is a pair of statistics $(L,U)$ with
+$P(L\le\theta\le U)=1-\alpha$, exactly or approximately; here $\alpha=0.05$.
+The three methods differ in how they approximate the sampling distribution of
+$\hat\theta$. The Welch interval uses a $t$ distribution. The two bootstrap
+intervals use the observed data themselves.
+
+\subsection{Welch's two-sample $t$ interval}
+
+With sample variances $s_1^2,s_2^2$, the estimated standard error of
+$\hat\theta$ is $\widehat{\mathrm{se}}=\sqrt{s_1^2/n_1+s_2^2/n_2}$, and the
+interval is built from the studentized statistic
+\[
+  T=\frac{\hat\theta-\theta}{\widehat{\mathrm{se}}}.
+\]
+For normal populations the numerator is exactly normal, but
+$\widehat{\mathrm{se}}^{\,2}$ is a weighted sum of two independent scaled
+$\chi^2$ variables whose weights depend on the unknown $\sigma_1^2$ and
+$\sigma_2^2$. Hence $T$ does not in general follow a $t$ distribution (the
+Behrens--Fisher problem). The Welch--Satterthwaite approximation
+\citep{welch1947,satterthwaite1946} treats
+$\nu\,\widehat{\mathrm{se}}^{\,2}/\operatorname{Var}(\hat\theta)$ as a
+$\chi^2_\nu$ variable and chooses $\nu$ so that the variances agree. Under
+normality $\operatorname{Var}(s_k^2)=2\sigma_k^4/(n_k-1)$. Equating
+$\operatorname{Var}(\widehat{\mathrm{se}}^{\,2})$ with
+$2\operatorname{Var}(\hat\theta)^2/\nu$ and replacing $\sigma_k^2$ by $s_k^2$
+gives
+\[
+  \hat\nu=\frac{\left(s_1^2/n_1+s_2^2/n_2\right)^2}
+               {\dfrac{(s_1^2/n_1)^2}{n_1-1}+\dfrac{(s_2^2/n_2)^2}{n_2-1}},
+  \qquad
+  \min(n_1,n_2)-1\le\hat\nu\le n_1+n_2-2 .
+\]
+Treating $T$ as $t_{\hat\nu}$ gives the interval
+\[
+  \hat\theta\;\pm\;t_{1-\alpha/2,\,\hat\nu}\;\widehat{\mathrm{se}},
+  \qquad
+  \text{width } W=2\,t_{1-\alpha/2,\,\hat\nu}\,\widehat{\mathrm{se}} .
+\]
+The method does not assume equal variances. It does need independence within
+and between the samples, and normality for the $t$ approximation in small
+samples.
+
+\paragraph{Behaviour without normality.}
+If both variances are finite, the central limit theorem makes $\hat\theta$
+approximately normal and $\widehat{\mathrm{se}}$ consistent. So $T$ converges
+to $N(0,1)$, $t_{1-\alpha/2,\hat\nu}$ converges to $z_{1-\alpha/2}$, and the
+coverage tends to $1-\alpha$ for any populations with finite variance. In
+small samples the coverage depends on the shape of the populations. The third
+cumulant of $\hat\theta$ is $\kappa_{3,2}/n_2^2-\kappa_{3,1}/n_1^2$, where
+$\kappa_{3,k}$ is the third cumulant of $F_k$. When $n_1=n_2$ and both
+populations have the same shape, as in this study, the skewness of the two
+sample means cancels. Skewed data then act mainly through the dependence
+between $\hat\theta$ and $\widehat{\mathrm{se}}$. A large observation from a
+right-skewed population raises both the mean and the variance of its group,
+so a large $|\hat\theta|$ tends to come with a large $\widehat{\mathrm{se}}$.
+This tends to make the interval conservative rather than too narrow.
+
+\paragraph{Duality with the Welch test.}
+A value $\theta_0$ lies inside the Welch interval if and only if the two-sided
+Welch test of $H_0:\theta=\theta_0$ does not reject at level $\alpha$.
+Consequently, for data generated with $\theta=0$ and analysed on the same
+simulated datasets, the estimated coverage of the Welch interval equals
+exactly one minus the estimated Type I error rate of the Welch test.
+
+\subsection{The bootstrap principle}
+
+The sampling distribution of $\hat\theta$ depends on the unknown $F_1$ and
+$F_2$. The bootstrap \citep{efron1979} replaces each $F_k$ by the empirical
+distribution $\hat F_k$, which puts probability $1/n_k$ on each observation
+$x_{k1},\dots,x_{kn_k}$. It then approximates the distribution of $\hat\theta$
+by the distribution of the same statistic computed from samples drawn from
+$\hat F_1$ and $\hat F_2$. This distribution has no closed form, so it is
+approximated by Monte Carlo resampling:
+
+\begin{enumerate}
+  \item For $b=1,\dots,B$:
+  \begin{enumerate}
+    \item draw $x^*_{11},\dots,x^*_{1n_1}$ with replacement from
+          $x_{11},\dots,x_{1n_1}$;
+    \item independently draw $x^*_{21},\dots,x^*_{2n_2}$ with replacement from
+          $x_{21},\dots,x_{2n_2}$;
+    \item compute $\hat\theta^*_b=\bar x^*_2-\bar x^*_1$.
+  \end{enumerate}
+  \item The values $\hat\theta^*_1,\dots,\hat\theta^*_B$ form the bootstrap
+        distribution of $\hat\theta$.
+\end{enumerate}
+
+Resampling separately within each group keeps $n_1$ and $n_2$ fixed and
+mirrors the design of two independent samples. Pooling the groups before
+resampling would be wrong for interval estimation. It would treat the two
+populations as identical and centre the bootstrap distribution at zero,
+whatever the true value of $\theta$. We use $B=999$, so that $B+1=1000$ and
+the $2.5\%$ and $97.5\%$ points fall exactly on the $25$th and $975$th ordered
+replicates.
+
+\paragraph{Narrowness in small samples.}
+A resampled observation from group $k$ has variance
+$\hat\sigma_k^2=\frac{n_k-1}{n_k}\,s_k^2$, so the bootstrap variance of
+$\hat\theta^*$ is $\hat\sigma_1^2/n_1+\hat\sigma_2^2/n_2$. With $n_1=n_2=n$
+this is $\widehat{\mathrm{se}}^{\,2}$ multiplied by $(n-1)/n$. In addition,
+the bootstrap distribution of a difference in means is close to a normal
+rather than a $t$ distribution, so it ignores the extra uncertainty that comes
+from estimating the variances. Both effects make bootstrap intervals for means
+too narrow in small samples \citep{hesterberg2015}. Ignoring skewness, a
+percentile interval at $n=10$ has width about
+$2(1.96)\sqrt{0.9}\,\widehat{\mathrm{se}}\approx3.72\,\widehat{\mathrm{se}}$.
+The Welch interval has width at least
+$2\,t_{0.975,18}\,\widehat{\mathrm{se}}\approx4.20\,\widehat{\mathrm{se}}$,
+because $\hat\nu\le18$. The bootstrap interval is therefore at least $11\%$
+narrower, and some undercoverage is expected. At $n=100$ the difference is
+about $1\%$.
+
+\subsection{Bootstrap percentile interval}
+
+Let $\hat\theta^*_{(q)}$ denote the $q$-quantile of the $B$ bootstrap
+replicates. The percentile interval is
+\[
+  \left[\hat\theta^*_{(\alpha/2)},\;\hat\theta^*_{(1-\alpha/2)}\right],
+\]
+which for $B=999$ and $\alpha=0.05$ is the interval between the $25$th and the
+$975$th smallest replicate. It is exact in the following idealised case.
+Suppose some increasing transformation $m$ makes $m(\hat\theta)-m(\theta)$
+normal with mean zero and a variance that does not depend on $\theta$. Then
+the percentile interval has exact coverage, and $m$ never needs to be known:
+the interval respects transformations \citep{efron1993}. The method is simple
+and needs no standard-error formula. When no such transformation exists, for
+example when $\hat\theta$ is biased or its spread depends on $\theta$, the
+interval is only first-order accurate: each one-sided coverage error is of
+order $n^{-1/2}$. It is also affected by the narrowness described above.
+
+\subsection{Bias-corrected and accelerated (BCa) interval}
+
+The BCa interval \citep{efron1987} uses the same bootstrap replicates but
+reads off adjusted percentiles,
+\[
+  \left[\hat\theta^*_{(\alpha_1)},\;\hat\theta^*_{(\alpha_2)}\right],
+  \qquad
+  \alpha_1=\Phi\!\left(\hat z_0+\frac{\hat z_0+z_{\alpha/2}}
+                                     {1-\hat a\,(\hat z_0+z_{\alpha/2})}\right),
+  \quad
+  \alpha_2=\Phi\!\left(\hat z_0+\frac{\hat z_0+z_{1-\alpha/2}}
+                                     {1-\hat a\,(\hat z_0+z_{1-\alpha/2})}\right),
+\]
+where $\Phi$ is the standard normal distribution function and $z_q=\Phi^{-1}(q)$.
+
+\paragraph{Bias correction $\hat z_0$.}
+\[
+  \hat z_0=\Phi^{-1}\!\left(\frac{\#\{b:\hat\theta^*_b<\hat\theta\}}{B}\right)
+\]
+measures how far the median of the bootstrap distribution lies from
+$\hat\theta$. If half of the replicates fall below $\hat\theta$, then
+$\hat z_0=0$.
+
+\paragraph{Acceleration $\hat a$.}
+The acceleration measures how fast the standard error of $\hat\theta$ changes
+with $\theta$, which is closely related to the skewness of $\hat\theta$. It
+is estimated with the jackknife. In the two-sample case, each observation is
+left out of its own group in turn. Let $\hat\theta_{(k,-j)}$ be the estimate
+without observation $j$ of group $k$, and let $\hat\theta_{(k,\cdot)}$ be the
+average of these $n_k$ values. Define
+$U_{kj}=(n_k-1)\bigl(\hat\theta_{(k,\cdot)}-\hat\theta_{(k,-j)}\bigr)$. Then
+\[
+  \hat a=\frac{\sum_{k=1}^{2}n_k^{-3}\sum_{j=1}^{n_k}U_{kj}^3}
+              {6\left(\sum_{k=1}^{2}n_k^{-2}\sum_{j=1}^{n_k}U_{kj}^2\right)^{3/2}},
+\]
+the multi-sample form of the one-sample jackknife formula of
+\citet{efron1993}; see also \citet{davison1997}. For
+$\hat\theta=\bar x_2-\bar x_1$ this reduces to $U_{1j}=-(x_{1j}-\bar x_1)$ and
+$U_{2j}=x_{2j}-\bar x_2$, so $\hat a$ is a scaled difference between the
+sample skewness of the two groups. When $n_1=n_2$, as in this study, the
+formula coincides with the one-sample jackknife formula applied to all
+$n_1+n_2$ values $U_{kj}$ together.
+
+\paragraph{Properties.}
+If $\hat z_0=\hat a=0$, then $\alpha_1=\alpha/2$ and $\alpha_2=1-\alpha/2$, and
+BCa reduces to the percentile interval. BCa is second-order accurate: each
+one-sided coverage error is of order $n^{-1}$ instead of $n^{-1/2}$. It also
+respects transformations \citep{efron1987,efron1993}. However, BCa only
+changes which percentiles are read, not the spread of the bootstrap
+distribution, so it inherits the narrowness of the bootstrap in small samples.
+The adjusted levels $\alpha_1,\alpha_2$ can lie far in the tails, where
+$B=999$ replicates give noisy endpoints. If $(B+1)\alpha_1<1$, the lower
+endpoint is simply the smallest replicate. In this study $n_1=n_2$ and both
+groups share the same shape, so the expected skewness of $\hat\theta$ is zero
+(see above). The corrections $\hat z_0$ and $\hat a$ therefore vary randomly
+in sign from dataset to dataset rather than correcting a systematic skewness.
+
+\subsection{Evaluating the intervals}
+
+Each method is judged by its coverage probability and average width, as
+defined in Section~5.1. Coverage measures reliability and width measures
+precision. A narrower interval is preferable only among intervals whose
+coverage is close to $95\%$. All three methods are translation-equivariant.
+If every observation in group~2 is shifted by a constant $c$, the interval
+shifts by exactly $c$:
+\begin{itemize}
+  \item Welch: $\hat\theta$ shifts by $c$, while $\widehat{\mathrm{se}}$ and
+        $\hat\nu$ are unchanged;
+  \item percentile: every replicate $\hat\theta^*_b$ shifts by $c$;
+  \item BCa: in addition, $\hat z_0$ and $\hat a$ are unchanged, because they
+        depend only on $\hat\theta^*_b-\hat\theta$ and on deviations from the
+        group means.
+\end{itemize}
+The alternative $\theta=0.5$ is obtained by such a shift. The true coverage
+and expected width of each method are therefore the same under $H_0$ and
+$H_1$, and any difference between the simulated values is Monte Carlo error.
+
+% ---------------------------------------------------------------------------
+% References cited above (BibTeX). Merge into the report's .bib file, or
+% convert to \bibitem entries if the template uses thebibliography.
+%
+% @article{welch1947,
+%   author  = {Welch, B. L.},
+%   title   = {The generalization of `{S}tudent's' problem when several
+%              different population variances are involved},
+%   journal = {Biometrika}, volume = {34}, number = {1--2},
+%   pages   = {28--35}, year = {1947}}
+% @article{satterthwaite1946,
+%   author  = {Satterthwaite, F. E.},
+%   title   = {An approximate distribution of estimates of variance components},
+%   journal = {Biometrics Bulletin}, volume = {2}, number = {6},
+%   pages   = {110--114}, year = {1946}}
+% @article{efron1979,
+%   author  = {Efron, B.},
+%   title   = {Bootstrap methods: another look at the jackknife},
+%   journal = {The Annals of Statistics}, volume = {7}, number = {1},
+%   pages   = {1--26}, year = {1979}}
+% @article{efron1987,
+%   author  = {Efron, B.},
+%   title   = {Better bootstrap confidence intervals},
+%   journal = {Journal of the American Statistical Association},
+%   volume  = {82}, number = {397}, pages = {171--185}, year = {1987}}
+% @book{efron1993,
+%   author    = {Efron, B. and Tibshirani, R. J.},
+%   title     = {An Introduction to the Bootstrap},
+%   publisher = {Chapman \& Hall/CRC}, year = {1993}}
+% @book{davison1997,
+%   author    = {Davison, A. C. and Hinkley, D. V.},
+%   title     = {Bootstrap Methods and their Application},
+%   publisher = {Cambridge University Press}, year = {1997}}
+% @article{hesterberg2015,
+%   author  = {Hesterberg, T. C.},
+%   title   = {What teachers should know about the bootstrap: resampling in
+%              the undergraduate statistics curriculum},
+%   journal = {The American Statistician}, volume = {69}, number = {4},
+%   pages   = {371--386}, year = {2015}}
