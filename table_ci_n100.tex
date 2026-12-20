@@ -1,0 +1,32 @@
+% requires \usepackage{booktabs}
+\begin{table}[ht]
+\centering
+\caption{Coverage and average width of 95\% confidence intervals for $\theta = \mu_2 - \mu_1$, $n_1 = n_2 = 100$. $H_0$: $\theta = 0$; $H_1$: $\theta = 0.5$. $N_{\mathrm{sim}} = 1000$ datasets per setting, $B = 999$ bootstrap replications; Monte Carlo standard errors in parentheses.}
+\label{tab:ci-n100}
+\begin{tabular}{lllcc}
+\toprule
+Distribution & Hypothesis & Method & Coverage & Average width \\
+\midrule
+Normal & $H_0$ & Welch $t$ & 0.948 (0.007) & 0.559 (0.001) \\
+ &  & Percentile bootstrap & 0.944 (0.007) & 0.555 (0.001) \\
+ &  & BCa bootstrap & 0.939 (0.008) & 0.555 (0.001) \\
+ & $H_1$ & Welch $t$ & 0.945 (0.007) & 0.558 (0.001) \\
+ &  & Percentile bootstrap & 0.938 (0.008) & 0.553 (0.001) \\
+ &  & BCa bootstrap & 0.944 (0.007) & 0.554 (0.001) \\
+\addlinespace
+Uniform & $H_0$ & Welch $t$ & 0.962 (0.006) & 0.557 (0.001) \\
+ &  & Percentile bootstrap & 0.961 (0.006) & 0.553 (0.001) \\
+ &  & BCa bootstrap & 0.962 (0.006) & 0.554 (0.001) \\
+ & $H_1$ & Welch $t$ & 0.958 (0.006) & 0.557 (0.001) \\
+ &  & Percentile bootstrap & 0.957 (0.006) & 0.553 (0.001) \\
+ &  & BCa bootstrap & 0.957 (0.006) & 0.553 (0.001) \\
+\addlinespace
+Exponential & $H_0$ & Welch $t$ & 0.950 (0.007) & 0.556 (0.002) \\
+ &  & Percentile bootstrap & 0.946 (0.007) & 0.551 (0.002) \\
+ &  & BCa bootstrap & 0.934 (0.008) & 0.553 (0.002) \\
+ & $H_1$ & Welch $t$ & 0.954 (0.007) & 0.555 (0.002) \\
+ &  & Percentile bootstrap & 0.952 (0.007) & 0.551 (0.002) \\
+ &  & BCa bootstrap & 0.947 (0.007) & 0.551 (0.002) \\
+\bottomrule
+\end{tabular}
+\end{table}

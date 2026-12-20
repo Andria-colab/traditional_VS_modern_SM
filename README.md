@@ -28,7 +28,7 @@ In RStudio, set the working directory to this folder and `source("main.R")`.
 | `R/hypothesis_tests.R` | `welch_test()`, `perm_test()` |
 | `R/simulation.R` | main loop: `run_simulation()` runs 12 scenarios (3 distributions × 2 sample sizes × H0/H1) |
 | `R/test_results.R` | Type I error and power tables (CSV + LaTeX) and figures (PDF + PNG) |
-| `R/ci_methods.R` | **to add:** Welch CI, percentile and BCa bootstrap (see below) |
+| `R/ci_methods.R` | Welch CI, percentile and BCa bootstrap; CI tables (Table 3, one per sample size) and coverage / width figures |
 | `report/theory_bootstrap_ci.tex` | theory section on the Welch CI, bootstrap, percentile and BCa intervals |
 | `output/` | results: `simulation_results.rds` (every simulated p-value and interval), summaries, `tables/`, `figures/` |
 

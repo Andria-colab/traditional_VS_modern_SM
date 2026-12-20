@@ -1,0 +1,134 @@
+% Theory section: hypothesis tests for theta = mu_2 - mu_1
+% (Welch two-sample t-test, permutation test with Welch's statistic).
+% Requires the amsmath and natbib packages. Meant to be \input{} into the main report.
+
+\section{Hypothesis testing methods}\label{sec:test-theory}
+
+\subsection{The testing problem}
+
+With the notation of Section~\ref{sec:ci-theory}, we test
+\[
+  H_0:\theta=\mu_2-\mu_1=0
+  \qquad\text{against}\qquad
+  H_1:\theta\neq0
+\]
+at significance level $\alpha=0.05$. The null hypothesis is a single value of
+$\theta$, so the distribution of a test statistic can be worked out (exactly
+or approximately) under the assumption that $H_0$ is true. The alternative is
+a whole range of values and is used to fix the direction of the test: because
+$H_1$ is two-sided, large departures from zero in either direction count as
+evidence against $H_0$.
+
+A test either rejects $H_0$ or does not. Rejecting a true $H_0$ is a Type~I
+error, and its probability should equal the nominal level $\alpha$. Not
+rejecting a false $H_0$ is a Type~II error. The power of a test at a given
+$\theta\neq0$ is the probability of rejecting $H_0$, that is one minus the
+Type~II error probability. Among tests whose Type~I error is close to
+$\alpha$, higher power is better. Power is only meaningful once the Type~I
+error is controlled, since a test that always rejects has power one.
+
+\subsection{Welch's two-sample $t$-test}
+
+The test statistic is the estimate divided by its estimated standard error,
+\[
+  T_{\mathrm{obs}}=\frac{\bar X_2-\bar X_1}
+                       {\sqrt{s_1^2/n_1+s_2^2/n_2}},
+\]
+so $T_{\mathrm{obs}}$ measures how many standard errors the observed
+difference lies from the value $\theta=0$ claimed by $H_0$. Under $H_0$ and
+normal populations, $T_{\mathrm{obs}}$ is approximately $t$-distributed with
+the Welch--Satterthwaite degrees of freedom $\hat\nu$ of
+Section~\ref{sec:ci-theory} \citep{welch1947}. The two-sided $p$-value is
+\[
+  p=2\,P\!\left(t_{\hat\nu}\ge|T_{\mathrm{obs}}|\right),
+\]
+the probability, computed under $H_0$, of a statistic at least as far from
+zero as the one observed. $H_0$ is rejected when $p<\alpha$, equivalently when
+$|T_{\mathrm{obs}}|>t_{1-\alpha/2,\hat\nu}$. For $n_1=n_2=10$ the critical
+value is at least $t_{0.975,18}\approx2.10$. The $p$-value is not the
+probability that $H_0$ is true; it is a statement about the data under the
+assumption that $H_0$ is true.
+
+The test and the Welch interval are two views of the same calculation: $H_0$
+is rejected at level $\alpha$ if and only if the $100(1-\alpha)\%$ Welch
+interval does not contain zero. The assumptions are also the same:
+independent observations and, for small samples, approximately normal
+populations. For larger samples the central limit theorem makes the test
+approximately valid for any populations with finite variance.
+
+\subsection{Permutation test}
+
+A permutation test builds the null distribution of the test statistic from
+the data, without a distributional formula \citep{ernst2004,good2005}. If the
+two populations are identical under $H_0$ ($F_1=F_2$), the group labels carry
+no information: every way of assigning $n_1$ of the $N=n_1+n_2$ pooled
+observations to group~1 was equally likely to occur. The observations are
+then said to be exchangeable. The procedure is:
+
+\begin{enumerate}
+  \item Compute $T_{\mathrm{obs}}$, Welch's statistic for the observed groups.
+  \item Pool the $N$ observations. For $b=1,\dots,N_{\mathrm{perm}}$, choose
+        $n_1$ of them at random without replacement as group~1 and use the
+        remaining $n_2$ as group~2, so that the group sizes are kept. Recompute
+        Welch's statistic $T_{\mathrm{perm},b}$, with the means and variances of
+        the permuted groups.
+  \item Compute the two-sided Monte Carlo $p$-value
+        \[
+          p=\frac{1+\sum_{b=1}^{N_{\mathrm{perm}}}
+                  I\!\left(|T_{\mathrm{perm},b}|\ge|T_{\mathrm{obs}}|\right)}
+                 {N_{\mathrm{perm}}+1},
+        \]
+        and reject $H_0$ if $p<\alpha$.
+\end{enumerate}
+
+The observed labelling is itself one of the possible labellings, which is why
+it is counted once in the numerator and the denominator. This also keeps the
+$p$-value away from zero \citep{phipson2010}. With $N_{\mathrm{perm}}=4999$
+the $p$-value is a multiple of $1/5000$, and the test rejects exactly when at
+most $248$ of the permuted statistics are at least as extreme as the observed
+one. Listing all $\binom{N}{n_1}$ labellings would give the exact permutation
+$p$-value, but $\binom{20}{10}=184{,}756$ and $\binom{200}{100}\approx9\times10^{58}$,
+so random permutations are used to approximate it.
+
+\paragraph{Validity and its limits.}
+Under exchangeability the Monte Carlo permutation test has Type~I error at
+most $\alpha$ for any sample size and any population shape, since the
+observed statistic is just one more draw from the same permutation
+distribution. Exchangeability requires the whole distributions to be equal,
+not only the means. If the populations had equal means but, for example,
+different variances or shapes, permuting the labels would mix two different
+distributions and the test would no longer be exact for $\mu_1=\mu_2$. Using
+Welch's statistic, which is studentized, makes the test less sensitive to such
+differences in large samples but does not remove the requirement. In this
+study the two groups come from the same distribution under $H_0$, so the
+condition holds by design. The results therefore describe the permutation test
+in that setting and are not evidence that it is always an exact test of equal
+means.
+
+\paragraph{Bootstrap versus permutation.}
+Both methods resample the observed data, but for different purposes. The
+bootstrap draws with replacement within each group, so it imitates sampling
+from the two populations as they are, and is used to describe the variability
+of $\hat\theta$ for an interval. The permutation test reshuffles observations
+between the groups without replacement, so it imitates the world in which
+$H_0$ is true, and is used to judge whether the observed $T_{\mathrm{obs}}$
+is unusual under $H_0$.
+
+% ---------------------------------------------------------------------------
+% References cited above (BibTeX), in addition to those of the CI section.
+%
+% @article{ernst2004,
+%   author  = {Ernst, M. D.},
+%   title   = {Permutation methods: a basis for exact inference},
+%   journal = {Statistical Science}, volume = {19}, number = {4},
+%   pages   = {676--685}, year = {2004}}
+% @book{good2005,
+%   author    = {Good, P. I.},
+%   title     = {Permutation, Parametric and Bootstrap Tests of Hypotheses},
+%   edition   = {3rd}, publisher = {Springer}, year = {2005}}
+% @article{phipson2010,
+%   author  = {Phipson, B. and Smyth, G. K.},
+%   title   = {Permutation {P}-values should never be zero: calculating exact
+%              {P}-values when permutations are randomly drawn},
+%   journal = {Statistical Applications in Genetics and Molecular Biology},
+%   volume  = {9}, number = {1}, pages = {Article 39}, year = {2010}}
