@@ -30,6 +30,7 @@ In RStudio, set the working directory to this folder and `source("main.R")`.
 | `R/test_results.R` | Type I error and power tables (CSV + LaTeX) and figures (PDF + PNG) |
 | `R/ci_methods.R` | Welch CI, percentile and BCa bootstrap; CI tables (Table 3, one per sample size) and coverage / width figures |
 | `report/theory_bootstrap_ci.tex` | theory section on the Welch CI, bootstrap, percentile and BCa intervals |
+| `slides/` | presentation: `slides.tex` (Beamer, compiled to `slides.pdf`), `make_slide_assets.R` (slide figures and tables from the saved results), `speaker_notes.md` |
 | `output/` | results: `simulation_results.rds` (every simulated p-value and interval), summaries, `tables/`, `figures/` |
 
 ## Adding the confidence interval methods
