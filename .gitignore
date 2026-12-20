@@ -16,6 +16,10 @@ output/quick/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+*.nav
+*.snm
+*.toc
+*.vrb
 
 # macOS
 .DS_Store

@@ -115,7 +115,7 @@ latex_ci_table <- function(tab, caption, label) {
                                  collapse = " & "), " \\\\"))
   }
   c("% requires \\usepackage{booktabs}",
-    "\\begin{table}[ht]", "\\centering",
+    "\\begin{table}[htbp]", "\\centering",
     sprintf("\\caption{%s}", caption), sprintf("\\label{%s}", label),
     "\\begin{tabular}{lllcc}",
     "\\toprule",

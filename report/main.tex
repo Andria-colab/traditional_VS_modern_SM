@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage[section]{placeins}  % figures and tables stay inside their own section
 \usepackage[round]{natbib}
 \usepackage{listings}
 \usepackage{xcolor}
@@ -15,7 +16,7 @@
 \graphicspath{{../output/figures/}}
 \setlength{\parskip}{0.4em}
 \lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, columns=fullflexible,
-        keepspaces=true, frame=single, rulecolor=\color{black!25},
+        keepspaces=true, showstringspaces=false, frame=single, rulecolor=\color{black!25},
         commentstyle=\color{black!60}}
 
 \title{Comparison of classical and resampling methods for confidence
@@ -51,7 +52,7 @@ $0.219$).
 Statistical inference draws conclusions about population parameters from a
 sample. Classical parametric methods do this with formulas derived under
 assumptions about the populations, typically normality. Welch's two-sample
-$t$ procedures are a standard example: they compare two means without
+$t$ procedures are a standard example \citep{baron2019}: they compare two means without
 assuming equal variances, and rely on a $t$ approximation that is exact in
 spirit for normal data and justified by the central limit theorem for large
 samples. For small, non-normal samples their accuracy is less clear.
@@ -224,7 +225,7 @@ show the same results against sample size.
 \input{../output/tables/table_ci_n10.tex}
 \input{../output/tables/table_ci_n100.tex}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_ci_coverage.pdf}
 \caption{Coverage of the three $95\%$ intervals. Dashed line: nominal level
@@ -233,7 +234,7 @@ coverage $0.95$.}
 \label{fig:coverage}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_ci_width.pdf}
 \caption{Average width of the three intervals (logarithmic scale, so equal
@@ -268,10 +269,13 @@ Here the methods separate clearly (Table~\ref{tab:ci-n10}).
         interval by $10$--$12\%$ (for example $1.646$ and $1.653$ against
         $1.870$ for normal data under $H_0$).
 \end{itemize}
-The intervals that miss do so equally often on both sides: pooling $H_0$ and
-$H_1$, for every method and setting the proportions of intervals lying entirely above and entirely
-below $\theta$ differ by at most $0.011$ (for BCa with exponential data at
-$n=10$, $0.056$ and $0.054$).
+The intervals that miss do so about equally often on both sides. Pooling
+$H_0$ and $H_1$ ($2000$ intervals per method and setting), the proportions of
+intervals lying entirely above and entirely below $\theta$ differ by at most
+$0.011$; the largest gap is for BCa with exponential data at $n=100$ ($70$
+intervals above and $49$ below). Even for BCa with exponential data at $n=10$,
+the case with the most misses, the two sides are almost balanced ($111$ above
+and $107$ below, proportions $0.056$ and $0.054$).
 
 \paragraph{$H_0$ versus $H_1$.}
 For every method, the coverage and width under $H_0$ and $H_1$ agree up to
@@ -289,7 +293,7 @@ and~\ref{fig:power} give the Type~I error rates and power.
 \input{../output/tables/table_type1_error.tex}
 \input{../output/tables/table_power.tex}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_type1_error.pdf}
 \caption{Type~I error rates under $H_0$. Dashed line: $\alpha=0.05$; grey
@@ -297,7 +301,7 @@ band: $95\%$ Monte Carlo range for a test of exact size $0.05$.}
 \label{fig:type1}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_power.pdf}
 \caption{Power at $\theta=0.5$.}
@@ -477,7 +481,7 @@ as medians or ratios, where the Welch method is not available.
         separate derived seeds per scenario and per method
         (Section~\ref{sec:implementation}).
   \item Running \texttt{Rscript main.R} from the project folder reproduces all
-        tables and figures; \texttt{Rscript main.R --quick} runs a short check
+        tables and figures; \texttt{Rscript main.R -{}-quick} runs a short check
         with $100$ datasets per scenario. The complete code is listed in
         Appendix~\ref{app:code}.
 \end{itemize}

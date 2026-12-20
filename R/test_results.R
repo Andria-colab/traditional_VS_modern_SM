@@ -45,7 +45,7 @@ latex_test_table <- function(tab, caption, label) {
                                  collapse = " & "), " \\\\"))
   }
   c("% requires \\usepackage{booktabs}",
-    "\\begin{table}[ht]", "\\centering",
+    "\\begin{table}[htbp]", "\\centering",
     sprintf("\\caption{%s}", caption), sprintf("\\label{%s}", label),
     sprintf("\\begin{tabular}{ll%s}", strrep("c", n_cols)),
     "\\toprule", paste0(head, " \\\\"), "\\midrule", body, "\\bottomrule",
