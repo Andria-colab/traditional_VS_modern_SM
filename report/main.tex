@@ -1,0 +1,507 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[round]{natbib}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../output/figures/}}
+\setlength{\parskip}{0.4em}
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, columns=fullflexible,
+        keepspaces=true, frame=single, rulecolor=\color{black!25},
+        commentstyle=\color{black!60}}
+
+\title{Comparison of classical and resampling methods for confidence
+       interval estimation and hypothesis testing\\[0.5em]
+       \large Project report, Statistics with Programming}
+\author{Andria \textsc{Beridze} \and Dachi \textsc{Khelashvili}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare Welch's two-sample $t$ interval with the percentile and BCa
+bootstrap intervals, and Welch's $t$-test with a permutation test based on
+Welch's statistic, for the difference of two population means
+$\theta=\mu_2-\mu_1$. In a Monte Carlo study with normal, uniform and
+exponential data, $n_1=n_2\in\{10,100\}$ and $1000$ datasets per setting, all
+methods perform as intended at $n=100$. At $n=10$ the Welch interval keeps
+coverage of at least $0.947$, while both bootstrap intervals are $10$--$13\%$
+narrower and cover only $0.880$--$0.940$. For the tests, both procedures
+control the Type~I error in every setting. For skewed exponential data at
+$n=10$ the Welch test is conservative ($0.039$) and the permutation test keeps
+the nominal level ($0.052$) and is slightly more powerful ($0.237$ against
+$0.219$).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Statistical inference draws conclusions about population parameters from a
+sample. Classical parametric methods do this with formulas derived under
+assumptions about the populations, typically normality. Welch's two-sample
+$t$ procedures are a standard example: they compare two means without
+assuming equal variances, and rely on a $t$ approximation that is exact in
+spirit for normal data and justified by the central limit theorem for large
+samples. For small, non-normal samples their accuracy is less clear.
+
+Resampling methods replace the formula by computation. The bootstrap
+\citep{efron1979} approximates the sampling distribution of an estimator by
+resampling the observed data with replacement, and is used here to build
+confidence intervals. Permutation tests approximate the null distribution of
+a test statistic by reshuffling group labels, and are used here for
+hypothesis testing. Neither requires normal populations.
+
+\paragraph{Aim.}
+The project compares classical and resampling methods for the difference of
+two independent population means, $\theta=\mu_2-\mu_1$, and examines how
+sample size and the shape of the populations affect their accuracy and
+precision.
+
+\paragraph{Objectives.}
+\begin{enumerate}
+  \item Construct $95\%$ confidence intervals for $\theta$ with Welch's
+        $t$ method and with percentile and BCa bootstrap methods, and compare
+        them by coverage probability (accuracy) and average width (precision).
+  \item Test $H_0:\theta=0$ with Welch's $t$-test and with a permutation test,
+        and compare them by Type~I error rate and power.
+  \item Evaluate how robust the classical methods are when normality fails,
+        and how sample size and distribution affect all methods.
+\end{enumerate}
+
+\paragraph{Research questions.}
+\begin{enumerate}
+  \item[RQ1] How do Welch and bootstrap intervals compare in coverage and
+        average width across sample sizes and distributions, in particular
+        for normal versus non-normal data?
+  \item[RQ2] How do the Welch $t$-test and the permutation test compare in
+        Type~I error and power across sample sizes and distributions?
+  \item[RQ3] Under which distributions and sample sizes do parametric and
+        resampling methods perform well or poorly?
+\end{enumerate}
+
+Section~\ref{sec:ci-theory} describes the interval methods and
+Section~\ref{sec:test-theory} the tests. Section~\ref{sec:design} gives the
+simulation design, Section~\ref{sec:results} the results,
+Section~\ref{sec:discussion} the discussion, and
+Section~\ref{sec:conclusions} the conclusions. The complete code is in
+Appendix~\ref{app:code}.
+
+% =====================================================================
+\input{theory_bootstrap_ci}
+\input{theory_tests}
+
+% =====================================================================
+\section{Simulation design}\label{sec:design}
+
+\subsection{Data generation}
+
+Each simulated dataset consists of two independent samples of equal size
+$n_1=n_2=n$, with $n=10$ (small) or $n=100$ (large). Three families are used
+(Table~\ref{tab:dists}). All have variance one, so they differ only in shape:
+the normal is symmetric with moderate tails, the uniform is symmetric with no
+tails, and the shifted exponential is right-skewed (skewness $2$). Group~1
+always has mean $0$. Under $H_0$ group~2 has the same distribution as group~1,
+so $\theta=0$. Under $H_1$ group~2 is shifted by $0.5$, so $\theta=0.5$ and the
+two populations have the same shape and variance. Unequal variances are not
+studied.
+
+\begin{table}[ht]
+\centering
+\caption{Population distributions. Every distribution has variance one.}
+\label{tab:dists}
+\begin{tabular}{llll}
+\toprule
+Distribution & Group 1 & Group 2 under $H_0$ & Group 2 under $H_1$ \\
+\midrule
+Normal      & $N(0,1)$ & $N(0,1)$ & $N(0.5,1)$ \\
+Uniform     & $U(-\sqrt3,\sqrt3)$ & $U(-\sqrt3,\sqrt3)$ & $U(0.5-\sqrt3,\,0.5+\sqrt3)$ \\
+Exponential & $\mathrm{Exp}(1)-1$ & $\mathrm{Exp}(1)-1$ & $\mathrm{Exp}(1)-0.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Crossing three distributions, two sample sizes and two hypotheses gives
+$12$ scenarios. For each scenario we generate $N_{\mathrm{sim}}=1000$
+datasets and apply all five methods to the same datasets:
+\begin{itemize}
+  \item the Welch interval, and the percentile and BCa bootstrap intervals with
+        $B=999$ bootstrap replications, all at confidence level $95\%$;
+  \item the Welch $t$-test and the permutation test with
+        $N_{\mathrm{perm}}=4999$ random permutations, both at $\alpha=0.05$.
+\end{itemize}
+
+\subsection{Performance measures}\label{sec:measures}
+
+Let $(L_s,U_s)$ be the interval from dataset $s$ and $\theta$ the true value
+in that scenario ($0$ under $H_0$, $0.5$ under $H_1$). Under $H_1$ an interval
+is judged by whether it contains $0.5$, not by whether it excludes zero.
+\[
+  \widehat{\mathrm{Coverage}}=\frac1{N_{\mathrm{sim}}}\sum_{s=1}^{N_{\mathrm{sim}}}
+    I(L_s\le\theta\le U_s),
+  \qquad
+  \bar W=\frac1{N_{\mathrm{sim}}}\sum_{s=1}^{N_{\mathrm{sim}}}(U_s-L_s).
+\]
+For the tests, the Type~I error rate is the proportion of rejections among the
+$1000$ datasets generated under $H_0$, and the power is the proportion of
+rejections among those generated under $H_1$.
+
+Good performance means coverage close to $0.95$ and, among intervals with such
+coverage, small width; and Type~I error close to $0.05$ and, among tests with
+such error, high power.
+
+\paragraph{Monte Carlo error.}
+Every estimate above is a proportion or mean over $1000$ datasets and has its
+own Monte Carlo error. For a proportion $\hat p$ the standard error is
+$\sqrt{\hat p(1-\hat p)/N_{\mathrm{sim}}}$. A method with exact coverage
+$0.95$ (or exact size $0.05$) therefore has standard error
+$\sqrt{0.95\cdot0.05/1000}\approx0.0069$, and its estimate falls in
+$0.95\pm1.96\cdot0.0069=[0.9365,\,0.9635]$ (or $[0.0365,\,0.0635]$) with
+probability about $0.95$. Estimates inside these ranges are not evidence of
+miscalibration. With $36$ coverage estimates, about two are expected to fall
+outside the range by chance alone. All tables report Monte Carlo standard
+errors in parentheses; for widths, the standard error is the sample standard
+deviation of the widths divided by $\sqrt{1000}$.
+
+\subsection{Implementation}\label{sec:implementation}
+
+The study is written in R \citep{rcore}; the files are listed in
+Appendix~\ref{app:code}. Each scenario receives its own seeds derived from
+the base seed $2026$, and the data, the permutation test and each interval
+method use separate seeds. Adding or changing one method therefore does not
+change the simulated data or the results of the other methods, and the
+results do not depend on the number of processor cores. Scenarios are run in
+parallel with the base \texttt{parallel} package where available.
+
+\begin{itemize}
+  \item The Welch $t$-test and interval use the formulas of
+        Sections~\ref{sec:ci-theory} and~\ref{sec:test-theory}; the interval
+        was checked to agree with R's \texttt{t.test} to machine precision.
+  \item Bootstrap replicates resample indices within each group and compute
+        $\hat\theta^*_b$ from column means, so all $B$ replicates are computed
+        at once. Percentiles are read at position $(B+1)q$ of the ordered
+        replicates (R's \texttt{quantile} type~6). For $B=999$ this gives the
+        $25$th and $975$th replicates for the percentile interval, and the
+        smallest or largest replicate when a BCa level falls outside
+        $[1/(B+1),\,B/(B+1)]$.
+  \item BCa uses $\hat z_0=\Phi^{-1}(\#\{\hat\theta^*_b<\hat\theta\}/B)$ and
+        the two-sample jackknife acceleration of Section~\ref{sec:ci-theory}.
+        The proportion inside $\Phi^{-1}$ is restricted to
+        $[1/(2B),\,1-1/(2B)]$ so that $\hat z_0$ stays finite if all
+        replicates fall on one side of $\hat\theta$. On a test dataset with
+        $B=199{,}999$ our BCa limits agree with the \texttt{boot} package to
+        within $0.007$.
+  \item The permutation test computes Welch's statistic for all $4999$
+        permutations from the group sums and sums of squares, so the means
+        and variances of both permuted groups are recalculated for every
+        permutation without an explicit loop.
+\end{itemize}
+
+The full study ($12\times1000$ datasets, about $2.4\times10^7$ bootstrap
+samples and $6\times10^7$ permutations) runs in about $11$ minutes on two
+processor cores.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Confidence intervals}\label{sec:results-ci}
+
+Tables~\ref{tab:ci-n10} and~\ref{tab:ci-n100} give the coverage and average
+width of the three intervals. Figures~\ref{fig:coverage} and~\ref{fig:width}
+show the same results against sample size.
+
+\input{../output/tables/table_ci_n10.tex}
+\input{../output/tables/table_ci_n100.tex}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ci_coverage.pdf}
+\caption{Coverage of the three $95\%$ intervals. Dashed line: nominal level
+$0.95$; grey band: $95\%$ Monte Carlo range for an interval with exact
+coverage $0.95$.}
+\label{fig:coverage}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ci_width.pdf}
+\caption{Average width of the three intervals (logarithmic scale, so equal
+relative differences appear as equal distances).}
+\label{fig:width}
+\end{figure}
+
+\paragraph{Large samples ($n=100$).}
+All three methods give coverage between $0.934$ and $0.962$
+(Table~\ref{tab:ci-n100}). Of the $18$ estimates, only BCa for exponential
+data under $H_0$ ($0.934$) lies outside the Monte Carlo range, and only by
+$0.003$; its $H_1$ counterpart is $0.947$. The widths are almost identical
+($0.551$--$0.559$): the bootstrap intervals are $0.4$--$0.8\%$ narrower than
+the Welch interval.
+
+\paragraph{Small samples ($n=10$).}
+Here the methods separate clearly (Table~\ref{tab:ci-n10}).
+\begin{itemize}
+  \item The Welch interval has coverage $0.947$--$0.972$. For normal and
+        uniform data all four estimates are inside the Monte Carlo range. For
+        exponential data the coverage is $0.961$ under $H_0$ and $0.972$ under
+        $H_1$, so the interval is slightly conservative.
+  \item The percentile bootstrap interval has coverage $0.905$--$0.934$ and
+        is below the Monte Carlo range in all six settings. It is worst for
+        exponential data under $H_0$ ($0.905$).
+  \item The BCa interval has coverage $0.880$--$0.940$. It is close to the
+        percentile interval for normal data, better for uniform data
+        ($0.936$ and $0.940$ against $0.919$ and $0.928$), and worst of all
+        for exponential data ($0.880$ and $0.902$).
+  \item Both bootstrap intervals are clearly narrower than the Welch
+        interval: the percentile interval by $12$--$13\%$ and the BCa
+        interval by $10$--$12\%$ (for example $1.646$ and $1.653$ against
+        $1.870$ for normal data under $H_0$).
+\end{itemize}
+The intervals that miss do so equally often on both sides: pooling $H_0$ and
+$H_1$, for every method and setting the proportions of intervals lying entirely above and entirely
+below $\theta$ differ by at most $0.011$ (for BCa with exponential data at
+$n=10$, $0.056$ and $0.054$).
+
+\paragraph{$H_0$ versus $H_1$.}
+For every method, the coverage and width under $H_0$ and $H_1$ agree up to
+Monte Carlo error. The largest coverage difference, $0.022$ for BCa with
+exponential data at $n=10$, is about $1.6$ standard errors of a difference of
+two independent proportions near $0.89$. Widths differ by at most $0.005$.
+This agrees with the translation equivariance shown in
+Section~\ref{sec:ci-theory}.
+
+\subsection{Hypothesis tests}\label{sec:results-tests}
+
+Tables~\ref{tab:type1} and~\ref{tab:power} and Figures~\ref{fig:type1}
+and~\ref{fig:power} give the Type~I error rates and power.
+
+\input{../output/tables/table_type1_error.tex}
+\input{../output/tables/table_power.tex}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_type1_error.pdf}
+\caption{Type~I error rates under $H_0$. Dashed line: $\alpha=0.05$; grey
+band: $95\%$ Monte Carlo range for a test of exact size $0.05$.}
+\label{fig:type1}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_power.pdf}
+\caption{Power at $\theta=0.5$.}
+\label{fig:power}
+\end{figure}
+
+\paragraph{Type I error.}
+All twelve estimates lie between $0.038$ and $0.054$, inside the Monte Carlo
+range $[0.0365,\,0.0635]$, so both tests control the Type~I error in every
+setting. The Welch test with exponential data at $n=10$ ($0.039$) is close to
+the lower edge, while the permutation test on the same datasets gives
+$0.052$. As required by the duality of Section~\ref{sec:test-theory}, each
+Welch Type~I error equals one minus the Welch coverage under $H_0$ in
+Table~\ref{tab:ci-n10} or~\ref{tab:ci-n100} exactly (for example
+$0.039=1-0.961$), since both are computed on the same datasets.
+
+\paragraph{Power.}
+At $n=10$ the power at $\theta=0.5$ is low for both tests: $0.187$--$0.199$
+for normal and uniform data and $0.219$--$0.237$ for exponential data. At
+$n=100$ it is $0.941$--$0.951$ everywhere. For normal data these values agree
+with the theoretical power of the two-sample $t$-test, $0.184$ for $n=10$ and
+$0.940$ for $n=100$ (computed with R's \texttt{power.t.test}), within about
+one Monte Carlo standard error.
+
+\paragraph{Paired comparison of the two tests.}
+Because both tests are applied to the same datasets, they can be compared
+dataset by dataset. In ten of the twelve scenarios they disagree on at most
+$11$ of $1000$ datasets, in both directions. For exponential data at $n=10$
+the disagreement is one-sided: the permutation test rejects and the Welch
+test does not on $13$ datasets under $H_0$ and $18$ under $H_1$, and the
+reverse never happens. An exact binomial (McNemar) test of the discordant
+pairs gives $p=0.0002$ and $p<0.0001$, so this difference is systematic and
+not Monte Carlo noise.
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{RQ1: Welch versus bootstrap intervals}
+
+With $n=100$ the choice of interval does not matter: all three have coverage
+close to $0.95$ and almost the same width, for symmetric and skewed data
+alike. This is the central limit theorem at work: $\hat\theta$ is close to
+normal, $\widehat{\mathrm{se}}$ is accurate, and the $t$ and normal quantiles
+nearly coincide.
+
+With $n=10$ the Welch interval is the only one with acceptable coverage, even
+for exponential data, for which it is slightly conservative. The bootstrap
+intervals under-cover in every setting, normal data included, so their
+problem is not non-normality but small samples. Section~\ref{sec:ci-theory}
+gives the reason. Resampling ten observations reproduces their spread with
+divisor $n$ instead of $n-1$, which shrinks the standard error by
+$\sqrt{0.9}$, and the bootstrap distribution of a mean difference behaves
+like a normal rather than a $t$ distribution, so the extra uncertainty from
+estimating the variances is ignored. Together these predict bootstrap
+intervals at least $11\%$ narrower than the Welch interval; we observe
+$10$--$13\%$. The narrower intervals are not a gain in precision, because
+they are bought with coverage: a narrower interval is better only when its
+coverage is right.
+
+BCa does not repair this. It moves the percentile cut-offs but uses the same
+too-narrow bootstrap distribution. In our design both groups have the same
+shape and size, so the expected skewness of $\hat\theta$ is zero and there is
+no systematic asymmetry for BCa to correct. Its corrections $\hat z_0$ and
+$\hat a$ are then estimated noise. For exponential data at $n=10$ a few large
+observations make $\hat a$ large in one direction or the other, which pushes
+the adjusted levels into the tails where $999$ replicates give unstable
+endpoints. The BCa interval is then wider than the percentile interval
+($0.898$ against $0.870$ of the Welch width) but placed less well, and its
+coverage is the lowest of all ($0.880$). The equal miss rates on the two
+sides confirm that no method suffers from a systematic shift. For uniform
+data, with no tails at all, the BCa adjustment is harmless and coverage
+improves slightly. The second-order accuracy of BCa is an asymptotic
+property; it says little about $n=10$.
+
+The robustness of the Welch interval for skewed data is explained by the
+same design feature. With equal sizes and equal shapes the skewness of
+$\bar X_2$ and $\bar X_1$ cancels in $\hat\theta$. What remains is the
+positive dependence between a group mean and its variance in right-skewed
+data: a large observation raises both, so a large $|\hat\theta|$ tends to
+come with a large $\widehat{\mathrm{se}}$. The interval then widens exactly
+when it needs to, which makes it slightly conservative rather than too short.
+
+\subsection{RQ2: Welch versus permutation test}
+
+Both tests control the Type~I error in all settings, so neither is invalid
+here. They are practically identical for normal and uniform data at both
+sample sizes and for all distributions at $n=100$, where they disagree on
+only a handful of datasets in either direction. The permutation
+distribution of Welch's statistic is then very close to the $t$ distribution
+that the Welch test uses.
+
+The difference appears for skewed data in small samples. The Welch test is
+conservative there (Type~I error $0.039$, the same effect that makes the
+Welch interval conservative), whereas the permutation test is exact by
+construction because the groups are exchangeable under $H_0$ and keeps
+$0.052$. The permutation test rejects on every dataset on which the Welch test
+rejects, plus a few more, and this translates into higher power
+($0.237$ against $0.219$). The permutation test is therefore the better test
+in this setting. This advantage depends on exchangeability. Had the
+populations differed in variance or shape under $H_0$, the permutation test
+would not be exact for equality of means, while the Welch test would still be
+approximately valid in large samples.
+
+The low power at $n=10$ is a property of the design, not of either test. With
+$\widehat{\mathrm{se}}\approx\sqrt{2/10}=0.447$, a true difference of $0.5$
+gives an expected statistic of about $1.1$, far below the critical value of
+about $2.1$; with $n=100$ the expected statistic is about $3.5$. Detecting a
+difference of half a standard deviation reliably needs far more than ten
+observations per group.
+
+\subsection{RQ3: when do the methods work?}
+
+\begin{itemize}
+  \item Large samples ($n=100$), any of the three shapes: all five methods
+        perform as intended. The classical methods are as good as the
+        resampling methods and much cheaper to compute.
+  \item Small samples, symmetric data (normal, uniform): the Welch interval
+        and both tests perform well. The bootstrap intervals under-cover by
+        about $1$--$3$ percentage points, BCa less so for uniform data.
+  \item Small samples, skewed data (exponential): the Welch interval and
+        test are valid but conservative; the permutation test is exact and
+        slightly more powerful; the bootstrap intervals under-cover most,
+        BCa worst.
+\end{itemize}
+
+\subsection{Limitations}
+
+The study uses one effect size ($\theta=0.5$), two sample sizes, equal group
+sizes and equal population variances. With unequal variances or unequal
+sizes the skewness of the two means would not cancel, which could favour BCa
+and penalise the permutation test, so our conclusions should not be extended
+to those cases. Each estimate carries Monte Carlo error of about $0.007$, so
+differences of one or two percentage points between methods are only
+meaningful when they are consistent across settings, as the bootstrap
+under-coverage is, or supported by a paired comparison, as the permutation
+test result is. Finally, we studied only the mean difference; the bootstrap
+is most useful for statistics without a simple standard-error formula, such
+as medians or ratios, where the Welch method is not available.
+
+% =====================================================================
+\section{Conclusions and recommendations}\label{sec:conclusions}
+
+\begin{enumerate}
+  \item For the difference of two means with about $100$ observations per
+        group, classical and resampling methods give the same answers. The
+        Welch interval and test are the natural choice because they are
+        simple and fast.
+  \item With about $10$ observations per group, the Welch interval should be
+        preferred to the percentile and BCa bootstrap intervals, also for
+        skewed data. The bootstrap intervals are too narrow and miss the true
+        difference $6$--$12\%$ of the time instead of $5\%$. Not assuming
+        normality does not make the bootstrap the safer choice in small
+        samples.
+  \item For testing with small, skewed samples, the permutation test with
+        Welch's statistic is preferable when the groups can be assumed to
+        have the same distribution under $H_0$: it keeps the nominal level
+        exactly and has slightly more power than the conservative Welch
+        test. When that assumption is doubtful, the Welch test is the safer
+        choice.
+  \item Neither method compensates for a small sample: at $n=10$ a
+        difference of half a standard deviation is detected only about one
+        time in five.
+\end{enumerate}
+
+% =====================================================================
+\section{Reproducibility}\label{sec:reproducibility}
+
+\begin{itemize}
+  \item Software: R \citep{rcore}, developed with version 4.5.1; the results
+        in this report were produced with version 4.3.3. Because the random
+        number generator kinds are fixed explicitly, both versions give
+        identical results.
+  \item Packages: \texttt{ggplot2} \citep{wickham2016} for the figures and the
+        base package \texttt{parallel}; all statistical methods are
+        implemented directly in base R.
+  \item Random seed: $2026$ (\texttt{SEED} in \texttt{R/config.R}), with
+        separate derived seeds per scenario and per method
+        (Section~\ref{sec:implementation}).
+  \item Running \texttt{Rscript main.R} from the project folder reproduces all
+        tables and figures; \texttt{Rscript main.R --quick} runs a short check
+        with $100$ datasets per scenario. The complete code is listed in
+        Appendix~\ref{app:code}.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% =====================================================================
+\appendix
+\section{Simulation code}\label{app:code}
+
+\subsection*{\texttt{main.R}}
+\lstinputlisting[language=R]{../main.R}
+\subsection*{\texttt{R/config.R}}
+\lstinputlisting[language=R]{../R/config.R}
+\subsection*{\texttt{R/data\_generation.R}}
+\lstinputlisting[language=R]{../R/data_generation.R}
+\subsection*{\texttt{R/hypothesis\_tests.R}}
+\lstinputlisting[language=R]{../R/hypothesis_tests.R}
+\subsection*{\texttt{R/ci\_methods.R}}
+\lstinputlisting[language=R]{../R/ci_methods.R}
+\subsection*{\texttt{R/simulation.R}}
+\lstinputlisting[language=R]{../R/simulation.R}
+\subsection*{\texttt{R/test\_results.R}}
+\lstinputlisting[language=R]{../R/test_results.R}
+
+\end{document}
